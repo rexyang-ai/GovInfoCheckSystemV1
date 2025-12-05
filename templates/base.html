@@ -37,6 +37,10 @@
               <dd><a href="{{ url_for('admin.index') }}">后台管理</a></dd>
               <dd><a href="{{ url_for('admin.users') }}">用户管理</a></dd>
               <dd><a href="{{ url_for('admin.settings') }}">系统设置</a></dd>
+              <dd><a href="{{ url_for('collect.index') }}">数据采集管理</a></dd>
+              <dd><a href="{{ url_for('warehouse.index') }}">数据仓库管理</a></dd>
+              <dd><a href="{{ url_for('rules.index') }}">采集规则库</a></dd>
+              <dd><a href="{{ url_for('ai_engine.index') }}">AI引擎管理</a></dd>
               {% endif %}
             </dl>
           </li>
@@ -78,5 +82,6 @@
       ,util = layui.util;
     });
   </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">
+    <span class="layui-breadcrumb">
+      <a href="/">首页</a>
+      <a><cite>数据采集</cite></a>
+    </span>
+  </div>
+  <div class="layui-card-body">
+    <!-- Search Form -->
+    <div class="layui-form layui-row layui-col-space15" id="collect-form" style="padding-bottom: 15px; border-bottom: 1px solid #eee;">
+      <div class="layui-col-md3">
+        <label class="layui-form-label">关键词</label>
+        <div class="layui-input-block">
+          <input type="text" id="keyword" placeholder="请输入关键词" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-col-md2">
+        <label class="layui-form-label">来源</label>
+        <div class="layui-input-block">
+          <select id="src">
+            <option value="baidu">百度新闻</option>
+            <option value="xinhua">新华网</option>
+            <option value="chinaso">中国搜索</option>
+          </select>
+        </div>
+      </div>
+      <div class="layui-col-md2">
+        <label class="layui-form-label">数量限制</label>
+        <div class="layui-input-block">
+          <input type="number" id="limit" value="30" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-col-md2">
+        <label class="layui-form-label">最大页数</label>
+        <div class="layui-input-block">
+          <input type="number" id="pages" value="5" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-col-md3">
+        <button class="layui-btn layui-btn-normal" id="start-btn">
+          <i class="layui-icon layui-icon-search"></i> 开始采集
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress & Status -->
+    <div id="progress-area" style="display:none; margin-top:20px;">
+      <div style="margin-bottom:5px; display:flex; justify-content:space-between;">
+        <span id="status-text" style="color:#666; font-weight:500;">准备就绪</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="layui-progress layui-progress-big" lay-showPercent="yes" lay-filter="demo">
+        <div class="layui-progress-bar layui-bg-blue" lay-percent="0%"></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="layui-btn-container" style="margin-top:20px; display:none;" id="toolbar">
+      <button class="layui-btn layui-btn-sm layui-btn-primary" id="select-all-btn">
+        <i class="layui-icon layui-icon-ok-circle"></i> 全选 / 取消
+      </button>
+      <button class="layui-btn layui-btn-sm" id="store-selected">
+        <i class="layui-icon layui-icon-export"></i> 存储选中数据
+      </button>
+      <span style="margin-left:10px; color:#999;" id="count-text"></span>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="layui-row layui-col-space15" id="result-list" style="margin-top:15px;">
+      <!-- Items will be rendered here -->
+    </div>
+    
+    <!-- Empty State -->
+    <div id="empty-state" style="text-align:center; padding: 50px 0; color:#ccc;">
+      <i class="layui-icon layui-icon-search" style="font-size: 50px;"></i>
+      <p style="margin-top:10px;">暂无采集数据，请点击上方开始采集</p>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .result-card {
+    transition: all 0.3s;
+    border: 1px solid #eee;
+  }
+  .result-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+  .card-img-area {
+    position: relative;
+    height: 160px;
+    overflow: hidden;
+    background: #f8f8f8;
+  }
+  .card-img-area img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+  .result-card:hover .card-img-area img {
+    transform: scale(1.05);
+  }
+  .status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+  }
+  .check-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+  }
+  .card-content {
+    padding: 15px;
+  }
+  .card-title {
+    font-weight: bold;
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 42px;
+    line-height: 21px;
+  }
+  .card-meta {
+    color: #999;
+    font-size: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .card-desc {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+    height: 63px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    margin-bottom: 10px;
+  }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+var jobId = null;
+var items = [];
+var isAllSelected = false;
+var autoScroll = false;
+var lastRenderCount = 0;
+
+layui.use(['layer', 'element', 'form'], function(){
+  var layer = layui.layer;
+  var element = layui.element;
+  var form = layui.form;
+
+  // Render List Function
+  window.renderList = function(){
+    var html = '';
+    if(items.length > 0) {
+        document.getElementById('empty-state').style.display = 'none';
+        document.getElementById('toolbar').style.display = 'block';
+        document.getElementById('count-text').innerText = '共采集到 ' + items.length + ' 条数据';
+    } else {
+        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('toolbar').style.display = 'none';
+    }
+
+    items.forEach(function(it, idx){
+      var placeholder = "{{ url_for('static', filename='images/nopic.webp') }}";
+      var imgSrc = (it.cover && it.cover.length>0) ? it.cover : placeholder;
+      var summary = it.summary || '暂无摘要...';
+      
+      html += `
+      <div class="layui-col-md3 layui-col-sm6">
+        <div class="layui-card result-card">
+          <div class="card-img-area">
+            <div class="check-overlay">
+              <input type="checkbox" class="store-check" data-url="${it.url||''}" style="width:18px;height:18px;">
+            </div>
+            <span class="status-badge">${it.source||'未知'}</span>
+            <a href="${it.url||'#'}" target="_blank">
+              <img src="${imgSrc}" onerror="this.onerror=null;this.src='${placeholder}'">
+            </a>
+          </div>
+          <div class="card-content">
+            <div class="card-title"><a href="${it.url||'#'}" target="_blank" style="color:#333;">${it.title||'无标题'}</a></div>
+            <div class="card-meta">
+              <button class="layui-btn layui-btn-xs layui-btn-primary store-one" data-url="${it.url||''}">存储</button>
+            </div>
+            <div class="card-desc" title="${summary}">${summary}</div>
+          </div>
+        </div>
+      </div>`;
+    });
+    document.getElementById('result-list').innerHTML = html;
+    if(autoScroll && items.length > 0){
+      if(items.length >= lastRenderCount){
+        lastRenderCount = items.length;
+        var cards = document.querySelectorAll('#result-list .result-card');
+        if(cards.length){
+          cards[cards.length - 1].scrollIntoView({behavior: 'smooth', block: 'end'});
+        } else {
+          window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+        }
+      }
+    }
+    
+    // Re-bind checkbox events if needed to update "Select All" state visually
+    // But simple native checkboxes are fine for now.
+  }
+
+  // Polling Function
+  function poll(){
+    if(!jobId) return;
+    fetch('/collect/api/status?job_id='+encodeURIComponent(jobId))
+      .then(r => r.json())
+      .then(res => {
+        var p = res.progress || 0;
+        element.progress('demo', p+'%');
+        document.getElementById('progress-percent').innerText = p+'%';
+        
+        if(res.status_text) {
+            document.getElementById('status-text').innerText = res.status_text;
+        }
+
+        if(res.items && res.items.length > items.length) {
+             // Only re-render if new items come in (simple optimization)
+             items = res.items;
+             renderList();
+        }
+
+        if(res.state === 'running' || res.state === 'pending'){
+          setTimeout(poll, 1000);
+        } else if(res.state === 'completed') {
+          layer.msg('采集完成！', {icon: 1});
+          document.getElementById('status-text').innerText = '采集完成';
+        } else if(res.state === 'error') {
+          layer.msg('采集出错：' + res.error, {icon: 2});
+          document.getElementById('status-text').innerText = '出错: ' + res.error;
+        }
+      })
+      .catch(e => {
+        console.error(e);
+        setTimeout(poll, 2000);
+      });
+  }
+
+  // Start Button
+  document.getElementById('start-btn').addEventListener('click', function(){
+    var q = document.getElementById('keyword').value;
+    var limit = parseInt(document.getElementById('limit').value||'30');
+    var pages = parseInt(document.getElementById('pages').value||'5');
+    var src = document.getElementById('src').value;
+    
+    if((src === 'baidu' || src === 'chinaso') && !q) {
+        layer.msg('百度采集必须输入关键词', {icon: 5, anim: 6});
+        return;
+    }
+
+    // Reset UI
+    items = [];
+    renderList();
+    document.getElementById('progress-area').style.display = 'block';
+    element.progress('demo', '0%');
+    document.getElementById('status-text').innerText = '正在初始化...';
+    autoScroll = true;
+    lastRenderCount = 0;
+    document.getElementById('progress-area').scrollIntoView({behavior: 'smooth'});
+
+    fetch('/collect/api/start', {
+        method:'POST', 
+        headers:{'Content-Type':'application/json'}, 
+        body: JSON.stringify({q:q, limit:limit, max_pages:pages, src:src})
+    })
+    .then(r => r.json())
+    .then(res => {
+        if(res.error) {
+            layer.msg(res.error, {icon: 2});
+            return;
+        }
+        jobId = res.job_id;
+        poll();
+    })
+    .catch(e => {
+        layer.msg('请求失败', {icon: 2});
+    });
+  });
+
+  // Select All
+  document.getElementById('select-all-btn').addEventListener('click', function(){
+    isAllSelected = !isAllSelected;
+    var checks = document.querySelectorAll('.store-check');
+    checks.forEach(function(c){
+        c.checked = isAllSelected;
+    });
+    layer.msg(isAllSelected ? '已全选' : '已取消全选');
+  });
+
+  // Store Selected
+  document.getElementById('store-selected').addEventListener('click', function(){
+    var checks = document.querySelectorAll('.store-check:checked');
+    if(checks.length === 0) {
+        layer.msg('请先选择要存储的数据', {icon: 3});
+        return;
+    }
+    
+    var selected = [];
+    checks.forEach(function(c){
+        var url = c.getAttribute('data-url');
+        var item = items.find(it => it.url === url);
+        if(item) selected.push(item);
+    });
+
+    var loadIdx = layer.load(2);
+    fetch('/collect/api/store', {
+        method:'POST', 
+        headers:{'Content-Type':'application/json'}, 
+        body: JSON.stringify({items: selected, keyword: document.getElementById('keyword').value})
+    })
+    .then(r => r.json())
+    .then(res => {
+        layer.close(loadIdx);
+        layer.alert(`存储成功: ${res.saved} 条, 更新: ${res.updated} 条`, {icon: 1});
+    })
+    .catch(e => {
+        layer.close(loadIdx);
+        layer.msg('存储失败', {icon: 2});
+    });
+  });
+
+  // Delegate events for dynamic buttons
+  document.getElementById('result-list').addEventListener('click', function(e){
+    if(e.target && e.target.classList.contains('store-one')){
+        var url = e.target.getAttribute('data-url');
+        var item = items.find(it => it.url === url);
+        if(!item) return;
+
+        var loadIdx = layer.load(2);
+        fetch('/collect/api/store', {
+            method:'POST', 
+            headers:{'Content-Type':'application/json'}, 
+            body: JSON.stringify({items: [item], keyword: document.getElementById('keyword').value})
+        })
+        .then(r => r.json())
+        .then(res => {
+            layer.close(loadIdx);
+            layer.msg('已存储', {icon: 1});
+        });
+    }
+  });
+
+});
+</script>
+{% endblock %}

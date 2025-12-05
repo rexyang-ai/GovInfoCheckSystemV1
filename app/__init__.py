@@ -31,6 +31,18 @@ def create_app():
     from .admin import bp as admin_bp
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
+    from .collect import bp as collect_bp
+    app.register_blueprint(collect_bp, url_prefix='/collect')
+
+    from .warehouse import bp as warehouse_bp
+    app.register_blueprint(warehouse_bp, url_prefix='/warehouse')
+
+    from .rules import bp as rules_bp
+    app.register_blueprint(rules_bp, url_prefix='/rules')
+
+    from .ai_engine import bp as ai_engine_bp
+    app.register_blueprint(ai_engine_bp, url_prefix='/ai_engine')
+
     with app.app_context():
         from . import models
         # Create tables is handled by migrate, but for dev we can check
