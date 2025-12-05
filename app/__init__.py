@@ -43,6 +43,15 @@ def create_app():
     from .ai_engine import bp as ai_engine_bp
     app.register_blueprint(ai_engine_bp, url_prefix='/ai_engine')
 
+    from .crawler_mgmt import bp as crawler_mgmt_bp
+    app.register_blueprint(crawler_mgmt_bp, url_prefix='/crawler_mgmt')
+
+    from .ai_analysis import bp as ai_analysis_bp
+    app.register_blueprint(ai_analysis_bp, url_prefix='/ai_analysis')
+
+    from .dashboard import bp as dashboard_bp
+    app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
+
     with app.app_context():
         from . import models
         # Create tables is handled by migrate, but for dev we can check

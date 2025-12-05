@@ -120,6 +120,33 @@ class SourceBinding(db.Model):
         db.UniqueConstraint('source_name', 'source_domain', 'rule_id', name='unique_source_domain_rule'),
     )
 
+class CrawlSource(db.Model):
+    __tablename__ = 'crawl_sources'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    base_url = db.Column(db.String(300), nullable=False)
+    headers = db.Column(db.Text)
+    params = db.Column(db.Text)
+    pagination = db.Column(db.Text)
+    selectors = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, server_default=func.now())
+    updated_at = db.Column(db.DateTime, server_default=func.now(), onupdate=func.now())
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "base_url": self.base_url,
+            "headers": self.headers,
+            "params": self.params,
+            "pagination": self.pagination,
+            "selectors": self.selectors,
+            "is_active": self.is_active,
+            "created_at": self.created_at.strftime('%Y-%m-%d %H:%M:%S') if self.created_at else '',
+            "updated_at": self.updated_at.strftime('%Y-%m-%d %H:%M:%S') if self.updated_at else ''
+        }
+
 class AIEngine(db.Model):
     __tablename__ = 'ai_engines'
     id = db.Column(db.Integer, primary_key=True)

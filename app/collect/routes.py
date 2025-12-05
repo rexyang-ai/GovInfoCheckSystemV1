@@ -1,10 +1,12 @@
 import uuid
 import threading
+import time
+import random
 from flask import render_template, request, jsonify
 from flask_login import login_required, current_user
 from app import db
-from app.models import CrawlItem
-from app.crawler import BaiduCrawler, XinhuaCrawler, ChinaSoCrawler
+from app.models import CrawlItem, CrawlSource
+from app.crawler import BaiduCrawler, XinhuaCrawler, ChinaSoCrawler, DynamicCrawler
 from bs4 import BeautifulSoup
 from . import bp
 
@@ -26,14 +28,27 @@ def index():
     return render_template('collect/index.html')
 
 def _run_job(job_id, keyword, limit, max_pages, src):
-    if src == 'baidu':
-        crawler = BaiduCrawler()
-    elif src == 'xinhua':
-        crawler = XinhuaCrawler()
-    elif src == 'chinaso':
-        crawler = ChinaSoCrawler()
+    # Try dynamic source first
+    dynamic = CrawlSource.query.filter_by(name=src, is_active=True).first()
+    if dynamic:
+        import json
+        config = {
+            "base_url": dynamic.base_url,
+            "headers": json.loads(dynamic.headers) if dynamic.headers else {},
+            "params": json.loads(dynamic.params) if dynamic.params else {},
+            "pagination": json.loads(dynamic.pagination) if dynamic.pagination else {},
+            "selectors": json.loads(dynamic.selectors) if dynamic.selectors else {}
+        }
+        crawler = DynamicCrawler(config)
     else:
-        crawler = XinhuaCrawler()
+        if src == 'baidu':
+            crawler = BaiduCrawler()
+        elif src == 'xinhua':
+            crawler = XinhuaCrawler()
+        elif src == 'chinaso':
+            crawler = ChinaSoCrawler()
+        else:
+            crawler = XinhuaCrawler()
     items = []
     seen = set()
     job = job_store.get(job_id)
@@ -45,6 +60,10 @@ def _run_job(job_id, keyword, limit, max_pages, src):
             total_steps = max_pages * 10
             current_step = 0
             for page_index in range(max_pages):
+                # Random delay to avoid rate limiting
+                if page_index > 0:
+                    time.sleep(random.uniform(1.5, 3.5))
+                
                 job["status_text"] = f"正在采集第 {page_index + 1}/{max_pages} 页..."
                 pn = page_index * 10
                 params = {
@@ -58,12 +77,22 @@ def _run_job(job_id, keyword, limit, max_pages, src):
                 }
                 import requests
                 try:
-                    resp = requests.get(crawler.base_url, headers=crawler.headers, params=params, timeout=10)
-                    soup = BeautifulSoup(resp.text, 'html.parser')
-                    page_items = crawler._parse(soup)
+                    # Use session for better connection pooling
+                    with requests.Session() as session:
+                        resp = session.get(crawler.base_url, headers=crawler.headers, params=params, timeout=15)
+                        if resp.status_code != 200:
+                            print(f"Status code {resp.status_code} for page {page_index}")
+                            continue
+                        soup = BeautifulSoup(resp.text, 'html.parser')
+                        page_items = crawler._parse(soup)
                 except Exception as e:
                     print(f"Error fetching page {page_index}: {e}")
                     page_items = []
+                
+                if not page_items:
+                    # If no items found, maybe end or blocked
+                    print(f"No items found on page {page_index}")
+                
                 for it in page_items:
                     key = it.get("url") or (it.get("title", "") + it.get("source", ""))
                     if key in seen:

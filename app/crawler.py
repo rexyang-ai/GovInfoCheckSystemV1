@@ -11,13 +11,14 @@ class BaiduCrawler:
     def __init__(self):
         self.base_url = "https://www.baidu.com/s"
         self.enable_deep = False
+        # Updated headers from old crawler reference
         self.headers = {
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
             "Accept-Encoding": "gzip, deflate, br",
             "Accept-Language": "zh-CN,zh;q=0.9",
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            "Cookie": "BIDUPSID=D48AC21A701043225723F7B0416A45A5; PSTM=1749868400; BD_UPN=1a314753; BAIDUID=D48AC21A70104322974B66FAE2F73383:SL=0:NR=10:FG=1; MAWEBCUID=web_YJdcNWbgVAvBDdOlAjnOFGURksbLStlKretXHCZPDmkKBoCWao; MCITY=-75%3A; newlogin=1; BDUSS=Bsb0RmVWp3c0NmMHNwOVpnVTZpSUU1Rn5IU1c1S29EVVJQYVI0ZWFnWEhDazVwSVFBQUFBJCQAAAAAAAAAAAEAAACr7QECeWFuZ2FodWkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMd9JmnHfSZpNX; BDUSS_BFESS=Bsb0RmVWp3c0NmMHNwOVpnVTZpSUU1Rn5IU1c1S29EVVJQYVI0ZWFnWEhDazVwSVFBQUFBJCQAAAAAAAAAAAEAAACr7QECeWFuZ2FodWkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMd9JmnHfSZpNX; BDORZ=FFFB88E999055A3F8A630C64834BD6D0; BAIDUID_BFESS=D48AC21A70104322974B66FAE2F73383:SL=0:NR=10:FG=1; ZFY=:BbjM:A1IBjzvZvV4stKekEFIixozKxmgJlX2ZrIwt9J0:C; PAD_BROWSER=1; baikeVisitId=19c653f4-0ad5-4da2-9e04-2e58f31d7020; BA_HECTOR=2k25a5800401842la58585858101a71kj3ceo25; BDRCVFR[S_ukKV6dOkf]=mk3SLVN4HKm; delPer=0; BD_CK_SAM=1; sug=3; sugstore=0; ORIGIN=0; bdime=0; pcMainBoxRec=1; Hm_lvt_aec699bb6442ba076c8981c6dc490771=1764522517,1764723037,1764774343,1764867492; Hm_lpvt_aec699bb6442ba076c8981c6dc490771=1764867492; HMACCOUNT=05A3307F71DF5B6F; COOKIE_SESSION=216_0_9_9_13_35_1_1_9_8_8_7_93153_0_12_0_1764867497_0_1764867485%7C9%2325100_26_1764063190%7C9; SMARTINPUT=1; H_PS_PSSID=60272_63144_66109_66213_66232_66288_66271_66393_66510_66516_66529_66552_66589_66591_66601_66606_66652_66671_66669_66694_66685_66720_66744_66623_66772_66787_66792_66747_66806_66799_66599_66814; BDRCVFR[C0p6oIjvx-c]=mk3SLVN4HKm; BDSVRTM=543; H_WISE_SIDS_BFESS=60272_63144_66109_66213_66232_66288_66271_66393_66510_66516_66529_66552_66589_66591_66601_66606_66671_66669_66694_66685_66720_66744_66623_66772_66787_66792_66747_66806_66799_66599_66814; H_WISE_SIDS=110085_646558_656456_657501_658259_660927_661764_667681_669527_670901_673682_674801_675352_675506_675212_675809_675859_676009_675980_675908_676212_676273_666750_676461_676562_676555_676127_675247_675234_676689_676614_676764_676857_677027_677273_677315_677403_677464_677421_677616_677703_677706_677593_677776_676148_653709_678146_678134_678171_678221_678243_677805_675106_678426_678495_678379_678374_678591_678602_678620_678646_678662_678547_678651_678777_678770_678783_678873_678878_678883_679007_679010_678968_679027_676609_678932_678934_679064_679061_679078_678980_679066_679285_679299_679191_678007_676451_678468_679433_679462_678255_679370_675092_677575_673654_679697_679720_679741_679734_679750_679772_679855_679891_679648_679702_680021_678740_680024_680040_680060_680093_679906_678498_680196_679575_680148; rsv_i=4a37IDi/Um8FhFA/RX7tpg0ba5QbvlI0aOU+DTe1xdBC8pz1USAM85WvKjGDw8aJDyP6zn5YNkzZtYSrEokr6WJacdMph6U; PSCBD=16%3A1%3A3; SE_LAUNCH=5%3A29414502073_16%3A29414502073%3A3; BAIDUID_REF=D48AC21A70104322974B66FAE2F73383:FG=1; BDPASSGATE=IlPT2AEptyoA_yiU4SDm3lIN8eDEUsCD34OtVlZi3ECGh67BmhH-4MxTFlrLN73r1iH1--3Cs1wDpj8tQlBigrEtqAMDtjNGfCXcxN727aLUOt-8-rce0rXoGFgNsA8PbRhL-3MEF3V4VFYKbRT9hNgAeOqsxRZIecrR5EDHiMfs2keRBWGFzYKIPoxkPG4fPNu5cPrlnygdPk_cWe8oTi_FgS1iVp1L7qaKiOMmPOD5qkoXGur_QhwlIYvPFXR8_Bjb12q770ys0yUG8XFYSkUtdEiV5sj9IUMMCsDeot2DNv0fJB7AUlPhAKcmb0PbLQdWKQ3zmtsGPTYyynZlJp-j0aLUOmvqNE95RrOGiBjZCXwVqlOMJezY97YzRv4Q4BRYZwNdSikErVaAreCmpSr2HwPgi_lwT0Ug_Sjn9Xgwfn63Gm4K6Hqzc7Rvu7O8ZmGX164p0LbnSIhKuuKyJaXaVKr9E6g2sESWh5DveTCHBfj6RMR7kzgCwnV7TXC3ceKbPjDfXPyKeLZfwrXqvszDu9STzTC3tT8PLOKi4fgZ0oUcmqV4CmjJzGy_eXxAO3bM8mvkE5fTnCdMwtyIjyZnlPA1FtZqZujjJPITwcSIkWwV0yYtpaTHDeAQXJjkufxGIvD0UY8Y1kD9X7lRgrtA2V4vIJSCvqTf1z1g3TWO1C8fG0xP55VKg7UWS_fgC5bxaNYMIliBp4AsP2qip7diFOEjEkV-y7zJ3-8KO4aBz4lJqUVu8ron4o8TYujezIQLoagqUyKuewfzOKytgJgVi9OIgQx9A0m-Omvk8FKyIBEq-nm4; ab_sr=1.0.1_NWMzMDc0NThiNjExYTNkNDU5OTNmYjkwNDM2ZWIyYjE1OGI4NWNiMDc5M2IzZGVhZjk3NDIyN2Q2NjY4ODBlODQ5MzE1NTI2NDc2YzE2NzBmZWYxNTA3NGM5NGZhMmZkMDE1NGI2ODIxZGIzNWViMzRjNjI5ZjE0OGQyOTkyNmMzMTEzY2IyODFlNTdlNTc0ODU5YmRjMmI2YTg1ZjA1Mw==",
+            "Cookie": "BIDUPSID=D48AC21A701043225723F7B0416A45A5; PSTM=1749868400; BAIDUID=D48AC21A70104322974B66FAE2F73383:SL=0:NR=10:FG=1; BD_UPN=1a314753; BAIDUID_BFESS=D48AC21A70104322974B66FAE2F73383:SL=0:NR=10:FG=1; ZFY=:BbjM:A1IBjzvZvV4stKekEFIixozKxmgJlX2ZrIwt9J0:C; H_PS_PSSID=60272_63144_66109_66213_66232_66288_66271_66393_66510_66516_66529_66552_66589_66591_66601_66606_66652_66671_66669_66694_66685_66720_66744_66623_66772_66787_66792_66747_66806_66799_66599_66814",
             "Host": "www.baidu.com",
             "Pragma": "no-cache",
             "Sec-Ch-Ua": '"Not)A;Brand";v="24", "Chromium";v="116"',
@@ -33,38 +34,62 @@ class BaiduCrawler:
 
     def _parse(self, soup):
         results = []
+        # Robust parsing strategy from old crawler
+        # 1. Try standard result-op
         news_items = soup.find_all('div', class_='result-op')
+        
+        # 2. Fallback: Try finding titles and getting parents
         if not news_items:
             titles = soup.find_all('h3', class_='news-title_1YtI1')
             if titles:
                 news_items = [t.find_parent('div', class_='result-op') or t.parent for t in titles]
+                
+        # 3. Fallback: Try c-container (older standard)
         if not news_items:
-            potential_containers = soup.find_all('div', class_='c-container')
-            if potential_containers:
-                news_items = potential_containers
+            news_items = soup.find_all('div', class_='c-container')
+            
+        # 4. Fallback: Try select (modern/generic)
         if not news_items:
-            news_items = soup.select('.result-op')
+            news_items = soup.select('.result-op, .c-container, .new-pmd')
+
         for item in news_items:
             try:
-                title_elem = item.find('h3', class_='news-title_1YtI1')
+                # Try multiple title selectors
+                title_elem = item.select_one('.news-title_1YtI1, h3.c-title, h3.t, h3')
                 if not title_elem:
-                    title_elem = item.find('h3')
-                title = title_elem.get_text(strip=True) if title_elem else ""
-                link_elem = title_elem.find('a') if title_elem else None
-                url = link_elem['href'] if link_elem and link_elem.has_attr('href') else ""
-                source_elem = item.find('a', class_='c-color-gray') or item.find('span', class_='c-color-gray')
-                source = source_elem.get_text(strip=True) if source_elem else ""
-                img_elem = item.find('img', class_='c-img') or (item.find('div', class_='c-img-border').find('img') if item.find('div', class_='c-img-border') else None) or item.select_one('img')
+                    continue
+                
+                link_elem = title_elem.find('a')
+                if not link_elem:
+                    continue
+                    
+                title = title_elem.get_text(strip=True)
+                url = link_elem.get('href')
+                if not url:
+                    continue
+                
+                # Try multiple source selectors
+                source_elem = item.select_one('.c-color-gray, .news-source, .c-source, .source-text_3o2Yd')
+                source = source_elem.get_text(strip=True) if source_elem else "Baidu News"
+                
+                # Try multiple image selectors
+                img_elem = item.select_one('.c-img, img.c-img')
                 cover = ""
                 if img_elem:
-                    cover = img_elem.get('src') or img_elem.get('data-src') or img_elem.get('data-thumb') or img_elem.get('data-actualsrc') or ""
+                    cover = img_elem.get('src') or img_elem.get('data-src') or ""
+                
+                # Try summary extraction
+                summary_elem = item.select_one('.c-font-normal-three, .c-span18, .content-right_8Zs40, .c-abstract')
+                summary = summary_elem.get_text(strip=True) if summary_elem else ""
+
                 item_obj = {
                     "title": title,
-                    "summary": "",
+                    "summary": summary,
                     "cover": cover,
                     "url": url,
                     "source": source
                 }
+                
                 if not self._is_dirty(item_obj):
                     results.append(item_obj)
             except Exception as e:
@@ -403,6 +428,92 @@ class ChinaSoCrawler:
                                 continue
                         except Exception:
                             pass
+                    items.append(it)
+                    if len(items) >= limit:
+                        break
+                if len(items) >= limit:
+                    break
+            return items
+        except Exception:
+            return []
+
+class DynamicCrawler:
+    def __init__(self, config):
+        self.base_url = config.get("base_url")
+        self.headers = config.get("headers") or {}
+        self.params = config.get("params") or {}
+        self.pagination = config.get("pagination") or {}
+        self.selectors = config.get("selectors") or {}
+
+    def _is_dirty(self, item):
+        c = 0
+        if not item.get("url"):
+            c += 1
+        src = item.get("source", "")
+        if not src:
+            c += 1
+        title = item.get("title", "")
+        if not title:
+            c += 1
+        if not item.get("summary"):
+            c += 1
+        return c >= 3
+
+    def _parse(self, soup):
+        items = []
+        cont_sel = self.selectors.get("container")
+        title_sel = self.selectors.get("title")
+        link_sel = self.selectors.get("link")
+        source_sel = self.selectors.get("source")
+        img_sel = self.selectors.get("image")
+        containers = soup.select(cont_sel) if cont_sel else []
+        seen = set()
+        for item in containers:
+            t = item.select_one(title_sel) if title_sel else None
+            title = t.get_text(strip=True) if t else ""
+            a = item.select_one(link_sel) if link_sel else None
+            href = a.get("href") if a and a.has_attr("href") else ""
+            s = item.select_one(source_sel) if source_sel else None
+            source = s.get_text(strip=True) if s else ""
+            cover = ""
+            img = item.select_one(img_sel) if img_sel else None
+            if img:
+                cover = img.get("src") or img.get("data-src") or img.get("data-actualsrc") or ""
+            u = href
+            obj = {"title": title, "summary": "", "cover": cover, "url": u, "source": source}
+            k = obj["url"] or (obj["title"] + obj["source"])
+            if k in seen:
+                continue
+            seen.add(k)
+            if not self._is_dirty(obj):
+                items.append(obj)
+        return items
+
+    def crawl(self, keyword, limit=30, max_pages=5):
+        try:
+            import requests
+            from bs4 import BeautifulSoup
+            items = []
+            seen = set()
+            p_name = self.pagination.get("param")
+            p_start = int(self.pagination.get("start", 0))
+            p_step = int(self.pagination.get("step", 1))
+            kw_param = self.params.get("keyword_param")
+            base_params = {k: v for k, v in self.params.items() if k != "keyword_param"}
+            for i in range(max_pages):
+                params = dict(base_params)
+                if kw_param:
+                    params[kw_param] = keyword
+                if p_name:
+                    params[p_name] = p_start + i * p_step
+                resp = requests.get(self.base_url, headers=self.headers, params=params, timeout=10)
+                soup = BeautifulSoup(resp.text, "html.parser")
+                page_items = self._parse(soup)
+                for it in page_items:
+                    k = it.get("url") or (it.get("title", "") + it.get("source", ""))
+                    if k in seen:
+                        continue
+                    seen.add(k)
                     items.append(it)
                     if len(items) >= limit:
                         break

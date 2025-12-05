@@ -306,10 +306,33 @@ def api_smart_sniff():
             "content_xpath": result.get("content_xpath"),
             "site_name": result.get("site_name"),
             "domain": result.get("domain"),
-            "headers": result.get("headers"),
-            "original_url": url
+            "headers": result.get("headers")
         }
     })
+
+@bp.route('/api/dynamic_source/add', methods=['POST'])
+@login_required
+@admin_required
+def api_dynamic_source_add():
+    from app.models import CrawlSource
+    data = request.get_json(force=True) or {}
+    name = data.get('name')
+    base_url = data.get('base_url')
+    if not name or not base_url:
+        return jsonify({"code":1, "msg":"name and base_url required"})
+    import json
+    src = CrawlSource(
+        name=name,
+        base_url=base_url,
+        headers=json.dumps(data.get('headers') or {}, ensure_ascii=False),
+        params=json.dumps(data.get('params') or {}, ensure_ascii=False),
+        pagination=json.dumps(data.get('pagination') or {}, ensure_ascii=False),
+        selectors=json.dumps(data.get('selectors') or {}, ensure_ascii=False),
+        is_active=True
+    )
+    db.session.add(src)
+    db.session.commit()
+    return jsonify({"code":0, "msg":"Added"})
 
 @bp.route('/api/delete', methods=['POST'])
 @login_required
